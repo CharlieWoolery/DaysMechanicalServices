@@ -1,0 +1,55 @@
+---
+/**
+ * Page banner. `size="large"` is the home page hero; `size="small"` is a
+ * compact banner for inner pages. Both render the page's single <h1>.
+ */
+import CallButton from './CallButton.astro';
+import ImagePlaceholder from './ImagePlaceholder.astro';
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  eyebrow?: string;
+  /** Describes the photo for this banner (shown as a placeholder for now). */
+  imageAlt?: string;
+  size?: 'large' | 'small';
+  showCtas?: boolean;
+}
+
+const { title, subtitle, eyebrow, imageAlt, size = 'small', showCtas = true } = Astro.props;
+const isLarge = size === 'large';
+---
+
+<section class="bg-brand-dark text-white">
+  <div
+    class:list={[
+      'container-page grid items-center gap-10',
+      isLarge ? 'py-16 lg:grid-cols-2 lg:py-24' : 'py-12 lg:py-16',
+      !isLarge && imageAlt && 'lg:grid-cols-[3fr_2fr]',
+    ]}
+  >
+    <div>
+      {eyebrow && <p class="mb-3 text-sm font-semibold tracking-wider text-white/80 uppercase">{eyebrow}</p>}
+      <h1 class:list={['font-bold tracking-tight', isLarge ? 'text-4xl sm:text-5xl lg:text-6xl' : 'text-3xl sm:text-4xl']}>
+        {title}
+      </h1>
+      {subtitle && <p class="mt-5 max-w-2xl text-lg text-white/90 sm:text-xl">{subtitle}</p>}
+      {
+        showCtas && (
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href="/contact" class="btn-accent">
+              Request Service
+            </a>
+            <CallButton variant="outline-light" />
+          </div>
+        )
+      }
+    </div>
+    {
+      imageAlt && (
+        // TODO: CONTENT — replace with a real hero photo
+        <ImagePlaceholder alt={imageAlt} class:list={[isLarge ? 'aspect-[4/3]' : 'hidden aspect-[16/10] lg:flex']} />
+      )
+    }
+  </div>
+</section>

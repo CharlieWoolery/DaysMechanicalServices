@@ -1,0 +1,49 @@
+---
+/**
+ * Site header: sticky at the top of every page.
+ * - Mobile: logo, call button (icon + number), menu toggle.
+ * - Desktop: logo, nav links, phone number, "Request Service" CTA.
+ */
+import { navLinks, site } from '../data/site';
+import CallButton from './CallButton.astro';
+import MobileMenu from './MobileMenu.astro';
+
+const currentPath = Astro.url.pathname;
+---
+
+<header class="sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur">
+  <div class="container-page relative flex h-16 items-center justify-between gap-4 lg:h-20">
+    <a href="/" class="flex items-center gap-2 text-lg font-bold text-brand-dark lg:text-xl">
+      <!-- TODO: CONTENT — replace this text mark with the company logo (SVG in public/images/). -->
+      <span class="flex size-9 items-center justify-center rounded-md bg-brand text-sm text-white" aria-hidden="true">DM</span>
+      <!-- Full name hidden on the narrowest phones so the phone number always fits. -->
+      <span class="hidden sm:inline">{site.name}</span>
+      <span class="sr-only sm:hidden">{site.name}</span>
+    </a>
+
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex items-center gap-1">
+        {
+          navLinks.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                class="rounded-md px-3 py-2 font-medium hover:bg-surface hover:text-brand aria-[current=page]:text-brand"
+                aria-current={currentPath.startsWith(link.href) ? 'page' : undefined}
+              >
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <!-- Phone stays visible on every screen size. On very small screens only the icon + number show. -->
+      <CallButton variant="plain" class="rounded-md px-2 py-2 text-brand-dark" />
+      <a href="/contact" class="btn-accent hidden py-2.5 lg:inline-flex">Request Service</a>
+      <MobileMenu currentPath={currentPath} />
+    </div>
+  </div>
+</header>

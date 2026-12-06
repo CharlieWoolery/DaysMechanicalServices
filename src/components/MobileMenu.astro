@@ -1,0 +1,99 @@
+---
+/**
+ * Mobile navigation: a toggle button plus a slide-down panel.
+ * Shown below the `lg` breakpoint only; the desktop nav lives in Header.astro.
+ *
+ * Accessibility:
+ * - The button uses aria-expanded / aria-controls so screen readers know the state.
+ * - Escape closes the menu and returns focus to the button.
+ * - The panel uses the `hidden` attribute, so closed links can't be tabbed to.
+ */
+import { navLinks } from '../data/site';
+import CallButton from './CallButton.astro';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+---
+
+<div class="lg:hidden">
+  <button
+    type="button"
+    id="mobile-menu-button"
+    class="inline-flex size-11 items-center justify-center rounded-md text-ink hover:bg-surface"
+    aria-expanded="false"
+    aria-controls="mobile-menu-panel"
+  >
+    <span class="sr-only">Menu</span>
+    <!-- Hamburger icon; the CSS below swaps it for an X when expanded. -->
+    <svg class="icon-open size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"></path>
+    </svg>
+    <svg class="icon-close size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"></path>
+    </svg>
+  </button>
+
+  <div id="mobile-menu-panel" class="absolute inset-x-0 top-full border-b border-line bg-white shadow-lg" hidden>
+    <nav aria-label="Mobile" class="container-page py-4">
+      <ul class="flex flex-col">
+        {
+          navLinks.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                class="block rounded-md px-3 py-3 text-lg font-medium hover:bg-surface aria-[current=page]:text-brand"
+                aria-current={currentPath.startsWith(link.href) ? 'page' : undefined}
+              >
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-4 grid gap-3 sm:grid-cols-2">
+        <a href="/contact" class="btn-accent">Request Service</a>
+        <CallButton variant="outline" />
+      </div>
+    </nav>
+  </div>
+</div>
+
+<style>
+  #mobile-menu-button[aria-expanded='false'] .icon-close,
+  #mobile-menu-button[aria-expanded='true'] .icon-open {
+    display: none;
+  }
+</style>
+
+<script>
+  // Astro bundles this script once per page, however many times the component is used.
+  const button = document.getElementById('mobile-menu-button');
+  const panel = document.getElementById('mobile-menu-panel');
+
+  if (button && panel) {
+    const setOpen = (open: boolean) => {
+      button.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+    };
+
+    button.addEventListener('click', () => {
+      setOpen(button.getAttribute('aria-expanded') !== 'true');
+    });
+
+    // Escape closes the menu and puts focus back on the toggle.
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !panel.hidden) {
+        setOpen(false);
+        button.focus();
+      }
+    });
+
+    // Close if the window is resized up to desktop width while open.
+    window.matchMedia('(min-width: 64rem)').addEventListener('change', (e) => {
+      if (e.matches) setOpen(false);
+    });
+  }
+</script>

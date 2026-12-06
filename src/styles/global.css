@@ -1,1 +1,82 @@
 @import "tailwindcss";
+
+/*
+ * Theme tokens.
+ * TODO: CONTENT — these are a NEUTRAL PLACEHOLDER palette. Swap in the real
+ * brand colors here and every component updates automatically.
+ *
+ * Tailwind v4 turns each `--color-*` token into utilities, e.g.
+ * --color-brand → bg-brand, text-brand, border-brand.
+ */
+@theme {
+  /* Primary brand color: buttons, links, accents. */
+  --color-brand: #1e4f8a;
+  --color-brand-dark: #143a68;
+  --color-brand-light: #e8eff8;
+
+  /* Secondary accent: emergency callouts, high-attention CTAs. */
+  --color-accent: #c2410c;
+  --color-accent-dark: #9a3412;
+
+  /* Neutrals for text, backgrounds and borders. */
+  --color-ink: #1a202c;         /* body text */
+  --color-muted: #4a5568;       /* secondary text (passes WCAG AA on white) */
+  --color-surface: #f5f7fa;     /* alternate section background */
+  --color-line: #dde3ea;        /* borders */
+  --color-placeholder: #cbd2d9; /* gray image placeholders */
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+
+  /* Visible keyboard focus everywhere. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/*
+ * Custom utilities. In Tailwind v4, `@utility` (not `@layer components`)
+ * is what lets one class be reused inside another via @apply.
+ */
+
+/* Shared layout container. */
+@utility container-page {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+/* Buttons, shared by links and <button>s. */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 text-base font-semibold transition-colors;
+}
+@utility btn-primary {
+  @apply btn bg-brand text-white hover:bg-brand-dark;
+}
+@utility btn-accent {
+  @apply btn bg-accent text-white hover:bg-accent-dark;
+}
+@utility btn-outline {
+  @apply btn border-2 border-brand text-brand hover:bg-brand-light;
+}
+@utility btn-outline-light {
+  @apply btn border-2 border-white text-white hover:bg-white/10;
+}
+
+/* Highlight for placeholder text, so unfinished content stands out. */
+@utility placeholder-note {
+  @apply rounded bg-yellow-100 px-1 text-yellow-900;
+}

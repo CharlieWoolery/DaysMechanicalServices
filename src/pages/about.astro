@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CTABanner from '../components/CTABanner.astro';
+import Hero from '../components/Hero.astro';
+import ImagePlaceholder from '../components/ImagePlaceholder.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import TrustBar from '../components/TrustBar.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout title="About Us" description={`Learn about ${site.name}, a Dallas–Fort Worth heating and air conditioning company.`}>
+  <Hero eyebrow="About us" title={`About ${site.name}`} subtitle={site.tagline} imageAlt="Company owner standing beside a service van" />
+  <TrustBar />
+
+  <section class="container-page grid items-start gap-12 py-16 lg:grid-cols-2 lg:py-20">
+    <div class="space-y-5 text-lg">
+      <h2 class="text-3xl font-bold tracking-tight">Our story</h2>
+      <!-- TODO: CONTENT — real company history. Don't publish details the owner hasn't confirmed. -->
+      <p>[How and when the company started, and who founded it.]</p>
+      <p>[What the company focuses on today: the kinds of customers and jobs it handles.]</p>
+      <p>[The company's approach to customer service: what customers can expect from a visit.]</p>
+    </div>
+    <!-- TODO: CONTENT — team photo -->
+    <ImagePlaceholder alt="The Days Mechanical team" />
+  </section>
+
+  <section class="bg-surface py-16 lg:py-20">
+    <div class="container-page">
+      <SectionHeading eyebrow="Why choose us" title="What sets us apart" />
+      <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          site.whyChooseUs.map((item) => (
+            <li class="rounded-lg border border-line bg-white p-6">
+              <h3 class="text-lg font-semibold">{item.title}</h3>
+              <p class="mt-2 text-muted">{item.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="container-page py-16">
+    <div class="mx-auto max-w-3xl rounded-lg border border-line p-8 text-center">
+      <h2 class="text-2xl font-bold">Licensed & insured</h2>
+      <!-- TODO: CONTENT — confirm license and insurance details. -->
+      <p class="mt-3 text-lg text-muted">{site.trust.licensedAndInsured} · {site.licenseNumber}</p>
+    </div>
+  </section>
+
+  <CTABanner />
+</BaseLayout>

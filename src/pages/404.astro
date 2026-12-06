@@ -1,0 +1,29 @@
+---
+/** Netlify serves dist/404.html automatically for any URL that doesn't exist. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CallButton from '../components/CallButton.astro';
+import { navLinks } from '../data/site';
+---
+
+<BaseLayout title="Page Not Found" noindex>
+  <section class="container-page py-24 text-center">
+    <p class="text-sm font-semibold tracking-wider text-brand uppercase">404</p>
+    <h1 class="mt-2 text-4xl font-bold tracking-tight">Page not found</h1>
+    <p class="mx-auto mt-4 max-w-xl text-lg text-muted">
+      Sorry, we couldn't find that page. Try one of these, or give us a call.
+    </p>
+    <ul class="mt-8 flex flex-wrap justify-center gap-3">
+      <li><a href="/" class="btn-primary">Home</a></li>
+      {
+        navLinks.map((link) => (
+          <li>
+            <a href={link.href} class="btn-outline">
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <CallButton variant="plain" class="mt-8 text-lg text-brand" />
+  </section>
+</BaseLayout>

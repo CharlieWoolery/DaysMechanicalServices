@@ -1,0 +1,19 @@
+---
+/** Consistent heading block for page sections: small eyebrow, h2, optional intro. */
+interface Props {
+  title: string;
+  eyebrow?: string;
+  intro?: string;
+  align?: 'left' | 'center';
+  /** Use 'h1' when the section heading is the page's main heading. */
+  as?: 'h1' | 'h2';
+}
+
+const { title, eyebrow, intro, align = 'center', as: Tag = 'h2' } = Astro.props;
+---
+
+<div class:list={['mb-10 max-w-3xl', align === 'center' && 'mx-auto text-center']}>
+  {eyebrow && <p class="mb-2 text-sm font-semibold tracking-wider text-brand uppercase">{eyebrow}</p>}
+  <Tag class="text-3xl font-bold tracking-tight sm:text-4xl">{title}</Tag>
+  {intro && <p class="mt-4 text-lg text-muted">{intro}</p>}
+</div>

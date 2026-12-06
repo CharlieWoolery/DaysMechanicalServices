@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CTABanner from '../components/CTABanner.astro';
+import Hero from '../components/Hero.astro';
+import ImagePlaceholder from '../components/ImagePlaceholder.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout title="Service Areas" description={`Cities ${site.name} serves across Dallas–Fort Worth.`}>
+  <!-- TODO: CONTENT — confirm the service radius wording. -->
+  <Hero
+    eyebrow="Service areas"
+    title="Serving Dallas–Fort Worth"
+    subtitle="[Sentence describing the service area, e.g. how far the company travels.]"
+  />
+
+  <section class="container-page grid gap-12 py-16 lg:grid-cols-2 lg:py-20">
+    <div>
+      <h2 class="text-2xl font-bold">Cities we serve</h2>
+      <ul class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {
+          site.serviceAreas.map((area) => (
+            <li class="rounded-md border border-line bg-surface px-4 py-3 font-medium">{area}</li>
+          ))
+        }
+      </ul>
+      <p class="mt-8 text-lg text-muted">
+        Don't see your city? Call <a href={`tel:${site.phoneHref}`} class="font-semibold text-brand hover:underline">{site.phone}</a> and ask — we
+        may still be able to help.
+      </p>
+    </div>
+    <!-- TODO: CONTENT — replace with a map image or embedded map of the service area. -->
+    <ImagePlaceholder alt="Map of the Dallas–Fort Worth service area" />
+  </section>
+
+  <CTABanner />
+</BaseLayout>

@@ -1,0 +1,82 @@
+---
+/**
+ * One page per service in site.ts, generated at build time.
+ * Add a service to site.services and its page (/services/<slug>) appears automatically.
+ */
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CTABanner from '../../components/CTABanner.astro';
+import CallButton from '../../components/CallButton.astro';
+import EmergencyCallout from '../../components/EmergencyCallout.astro';
+import Hero from '../../components/Hero.astro';
+import ImagePlaceholder from '../../components/ImagePlaceholder.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import { site } from '../../data/site';
+
+export const getStaticPaths = (() => {
+  return site.services.map((service) => ({ params: { slug: service.slug }, props: { service } }));
+}) satisfies GetStaticPaths;
+
+const { service } = Astro.props;
+const otherServices = site.services.filter((s) => s.slug !== service.slug);
+---
+
+<BaseLayout title={service.title} description={service.shortDescription}>
+  <Hero
+    eyebrow="Services"
+    title={service.title}
+    subtitle={service.shortDescription}
+    imageAlt={`Technician performing ${service.title.toLowerCase()}`}
+  />
+
+  <nav aria-label="Breadcrumb" class="container-page pt-6 text-sm text-muted">
+    <ol class="flex flex-wrap gap-2">
+      <li><a href="/" class="hover:underline">Home</a> /</li>
+      <li><a href="/services" class="hover:underline">Services</a> /</li>
+      <li aria-current="page" class="text-ink">{service.title}</li>
+    </ol>
+  </nav>
+
+  <section class="container-page grid gap-12 py-12 lg:grid-cols-[2fr_1fr] lg:py-16">
+    <div class="space-y-5 text-lg">
+      {/* TODO: CONTENT — service details live in site.ts */}
+      {service.details.map((paragraph) => <p>{paragraph}</p>)}
+
+      <h2 class="pt-4 text-2xl font-bold">What's included</h2>
+      <ul class="space-y-3">
+        {
+          service.highlights.map((h) => (
+            <li class="flex gap-3">
+              <svg class="mt-1 size-5 shrink-0 text-brand" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path d="M7.6 13.6 4 10l-1.4 1.4 5 5 10-10L16.2 5z" />
+              </svg>
+              <span>{h}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <aside class="h-fit rounded-lg border border-line bg-surface p-6">
+      <h2 class="text-xl font-bold">Need {service.title.toLowerCase()}?</h2>
+      <p class="mt-2 text-muted">Call us or request service online and we'll get back to you.</p>
+      <div class="mt-5 flex flex-col gap-3">
+        <a href="/contact" class="btn-accent">Request Service</a>
+        <CallButton variant="outline" />
+      </div>
+      <!-- TODO: CONTENT — optional second photo for this service -->
+      <ImagePlaceholder alt={`${service.title} equipment`} class="mt-6 aspect-[4/3]" />
+    </aside>
+  </section>
+
+  <EmergencyCallout />
+
+  <section class="container-page py-16">
+    <h2 class="mb-8 text-2xl font-bold">Other services</h2>
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {otherServices.map((s) => <ServiceCard service={s} />)}
+    </div>
+  </section>
+
+  <CTABanner />
+</BaseLayout>

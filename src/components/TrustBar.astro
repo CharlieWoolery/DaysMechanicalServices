@@ -1,0 +1,25 @@
+---
+/** Row of trust signals under the hero. All values come from site.trust (placeholders for now). */
+import { site } from '../data/site';
+
+// TODO: CONTENT — values are placeholders in site.ts; only show claims the company can back up.
+const items = [
+  { value: site.trust.licensedAndInsured, label: site.licenseNumber },
+  { value: `${site.trust.yearsInBusiness} years`, label: 'in business' },
+  { value: `${site.trust.reviewRating} ★`, label: `from ${site.trust.reviewCount} reviews` },
+  { value: 'Dallas–Fort Worth', label: 'locally owned & operated' },
+];
+---
+
+<section class="border-b border-line bg-surface" aria-label="Why customers trust us">
+  <ul class="container-page grid grid-cols-2 gap-6 py-8 text-center lg:grid-cols-4">
+    {
+      items.map((item) => (
+        <li>
+          <p class="text-lg font-bold text-brand">{item.value}</p>
+          <p class="text-sm text-muted">{item.label}</p>
+        </li>
+      ))
+    }
+  </ul>
+</section>

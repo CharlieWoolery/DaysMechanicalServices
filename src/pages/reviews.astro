@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CTABanner from '../components/CTABanner.astro';
+import Hero from '../components/Hero.astro';
+import TestimonialCard from '../components/TestimonialCard.astro';
+import { site } from '../data/site';
+
+// Link to the Google profile from site.social, if it's been filled in.
+const googleProfile = site.social.find((s) => s.label.startsWith('Google'));
+---
+
+<BaseLayout title="Customer Reviews" description={`What customers say about ${site.name}.`}>
+  <Hero
+    eyebrow="Reviews"
+    title="What our customers say"
+    subtitle={`Rated ${site.trust.reviewRating} out of 5 from ${site.trust.reviewCount} reviews.`}
+  />
+
+  <section class="container-page py-16 lg:py-20">
+    <!-- TODO: CONTENT — real reviews (with permission) go in site.testimonials. Never invent quotes. -->
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {site.testimonials.map((t) => <TestimonialCard testimonial={t} />)}
+    </div>
+
+    {
+      googleProfile && (
+        <div class="mt-12 text-center">
+          <a href={googleProfile.href} class="btn-outline" rel="noopener">
+            Read more reviews on Google
+          </a>
+        </div>
+      )
+    }
+  </section>
+
+  <CTABanner title="Join our happy customers" />
+</BaseLayout>

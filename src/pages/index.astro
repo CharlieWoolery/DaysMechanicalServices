@@ -1,16 +1,79 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CTABanner from '../components/CTABanner.astro';
+import EmergencyCallout from '../components/EmergencyCallout.astro';
+import Hero from '../components/Hero.astro';
+import ImagePlaceholder from '../components/ImagePlaceholder.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import TestimonialCard from '../components/TestimonialCard.astro';
+import TrustBar from '../components/TrustBar.astro';
+import { site } from '../data/site';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout>
+  <!-- TODO: CONTENT — home page headline and subheadline. -->
+  <Hero
+    size="large"
+    eyebrow="Heating & Air Conditioning · Dallas–Fort Worth"
+    title="[Main headline: e.g. Fast, honest HVAC service in Dallas–Fort Worth]"
+    subtitle="[Supporting sentence about what the company does and why customers choose it.]"
+    imageAlt="Technician servicing an outdoor air conditioning unit"
+  />
+  <TrustBar />
+
+  <section class="container-page py-16 lg:py-20">
+    <SectionHeading eyebrow="What we do" title="Our Services" intro="[One sentence introducing the company's services.]" />
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {site.services.map((service) => <ServiceCard service={service} />)}
+    </div>
+    <div class="mt-10 text-center">
+      <a href="/services" class="btn-outline">View all services</a>
+    </div>
+  </section>
+
+  <EmergencyCallout />
+
+  <section class="bg-surface py-16 lg:py-20">
+    <div class="container-page grid items-center gap-12 lg:grid-cols-2">
+      <div>
+        <SectionHeading eyebrow="Why choose us" title={`Why homeowners call ${site.shortName}`} align="left" />
+        <ul class="grid gap-6 sm:grid-cols-2">
+          {
+            site.whyChooseUs.map((item) => (
+              <li>
+                <h3 class="text-lg font-semibold">{item.title}</h3>
+                <p class="mt-1 text-muted">{item.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+        <a href="/about" class="btn-outline mt-8">About our company</a>
+      </div>
+      <!-- TODO: CONTENT — team or truck photo -->
+      <ImagePlaceholder alt="The Days Mechanical team with a service van" />
+    </div>
+  </section>
+
+  <section class="container-page py-16 lg:py-20">
+    <SectionHeading eyebrow="Reviews" title="What our customers say" />
+    <div class="grid gap-6 md:grid-cols-3">
+      {site.testimonials.map((t) => <TestimonialCard testimonial={t} />)}
+    </div>
+    <div class="mt-10 text-center">
+      <a href="/reviews" class="btn-outline">Read more reviews</a>
+    </div>
+  </section>
+
+  <section class="border-t border-line bg-surface py-16">
+    <div class="container-page text-center">
+      <SectionHeading eyebrow="Service areas" title="Proudly serving Dallas–Fort Worth" />
+      <ul class="flex flex-wrap justify-center gap-3">
+        {site.serviceAreas.map((area) => <li class="rounded-full border border-line bg-white px-4 py-2">{area}</li>)}
+      </ul>
+      <a href="/service-areas" class="mt-8 inline-block font-semibold text-brand hover:underline">See all service areas →</a>
+    </div>
+  </section>
+
+  <CTABanner />
+</BaseLayout>

@@ -1,0 +1,29 @@
+---
+/** A single customer review. Content comes from site.testimonials (placeholders for now). */
+import type { Testimonial } from '../data/site';
+
+interface Props {
+  testimonial: Testimonial;
+}
+
+const { testimonial } = Astro.props;
+const stars = Array.from({ length: 5 }, (_, i) => i < testimonial.rating);
+---
+
+<figure class="flex h-full flex-col rounded-lg border border-line bg-white p-6 shadow-sm">
+  <div class="flex gap-0.5 text-accent" role="img" aria-label={`Rated ${testimonial.rating} out of 5`}>
+    {
+      stars.map((filled) => (
+        <svg class:list={['size-5', !filled && 'opacity-25']} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path d="M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z" />
+        </svg>
+      ))
+    }
+  </div>
+  <blockquote class="mt-4 flex-1 text-lg">
+    <p>“{testimonial.quote}”</p>
+  </blockquote>
+  <figcaption class="mt-4 text-sm text-muted">
+    <span class="font-semibold text-ink">{testimonial.name}</span> · {testimonial.location}
+  </figcaption>
+</figure>

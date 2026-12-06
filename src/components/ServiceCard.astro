@@ -1,0 +1,28 @@
+---
+/** Card for one service. The whole card is clickable via the stretched link. */
+import type { Service } from '../data/site';
+import ImagePlaceholder from './ImagePlaceholder.astro';
+
+interface Props {
+  service: Pick<Service, 'slug' | 'title' | 'shortDescription'>;
+}
+
+const { service } = Astro.props;
+---
+
+<article
+  class="group relative flex flex-col overflow-hidden rounded-lg border border-line bg-white shadow-sm transition-shadow hover:shadow-md"
+>
+  <!-- TODO: CONTENT — real photo for this service -->
+  <ImagePlaceholder alt={`Technician performing ${service.title.toLowerCase()}`} class="aspect-[16/10] rounded-none" />
+  <div class="flex flex-1 flex-col p-6">
+    <h3 class="text-xl font-semibold">
+      <!-- The ::after overlay makes the whole card a click target while keeping one link for screen readers. -->
+      <a href={`/services/${service.slug}`} class="after:absolute after:inset-0 group-hover:text-brand">
+        {service.title}
+      </a>
+    </h3>
+    <p class="mt-2 flex-1 text-muted">{service.shortDescription}</p>
+    <span class="mt-4 font-semibold text-brand" aria-hidden="true">Learn more →</span>
+  </div>
+</article>

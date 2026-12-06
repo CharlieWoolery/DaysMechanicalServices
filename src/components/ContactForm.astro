@@ -1,0 +1,148 @@
+---
+/**
+ * Contact / service request form. Posts to /api/contact.
+ *
+ * - Works without JavaScript: a normal form POST, then a redirect to
+ *   /thank-you (or back here with ?error=1).
+ * - With JavaScript: submits via fetch and shows the server's per-field
+ *   errors inline, without a page reload.
+ * - Limits come from src/lib/contact.ts, the same file the server validates with.
+ */
+import { site } from '../data/site';
+import { HONEYPOT_FIELD, LIMITS, serviceOptions } from '../lib/contact';
+
+const inputClass =
+  'mt-1 block w-full rounded-md border border-line bg-white px-3 py-2.5 text-base shadow-sm focus:border-brand aria-[invalid=true]:border-red-600';
+const labelClass = 'block font-medium';
+const errorClass = 'mt-1 text-sm text-red-700';
+---
+
+<form id="contact-form" action="/api/contact" method="post" novalidate class="space-y-5">
+  <!-- Shown when a no-JS submission redirects back with ?error=1; also used by the script for status messages. -->
+  <div id="form-status" role="status" aria-live="polite" class="empty:hidden rounded-md p-4"></div>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div>
+      <label for="name" class={labelClass}>Name <span class="text-red-700" aria-hidden="true">*</span></label>
+      <input id="name" name="name" type="text" required maxlength={LIMITS.name} autocomplete="name" class={inputClass} aria-describedby="name-error" />
+      <p id="name-error" class={errorClass} data-error-for="name"></p>
+    </div>
+    <div>
+      <label for="phone" class={labelClass}>Phone <span class="text-red-700" aria-hidden="true">*</span></label>
+      <input id="phone" name="phone" type="tel" required maxlength={LIMITS.phone} autocomplete="tel" class={inputClass} aria-describedby="phone-error" />
+      <p id="phone-error" class={errorClass} data-error-for="phone"></p>
+    </div>
+  </div>
+
+  <div>
+    <label for="email" class={labelClass}>Email <span class="text-red-700" aria-hidden="true">*</span></label>
+    <input id="email" name="email" type="email" required maxlength={LIMITS.email} autocomplete="email" class={inputClass} aria-describedby="email-error" />
+    <p id="email-error" class={errorClass} data-error-for="email"></p>
+  </div>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div>
+      <label for="service" class={labelClass}>Service needed</label>
+      <select id="service" name="service" class={inputClass} aria-describedby="service-error">
+        <option value="">Select a service</option>
+        {serviceOptions.map((s) => <option value={s}>{s}</option>)}
+      </select>
+      <p id="service-error" class={errorClass} data-error-for="service"></p>
+    </div>
+    <fieldset>
+      <legend class={labelClass}>Preferred contact method</legend>
+      <div class="mt-2 flex flex-wrap gap-x-5 gap-y-2">
+        {
+          site.contactMethods.map((method, i) => (
+            <label class="inline-flex items-center gap-2">
+              <input type="radio" name="preferredContact" value={method} checked={i === 0} class="size-4 accent-brand" />
+              {method}
+            </label>
+          ))
+        }
+      </div>
+      <p class={errorClass} data-error-for="preferredContact"></p>
+    </fieldset>
+  </div>
+
+  <div>
+    <label for="message" class={labelClass}>How can we help? <span class="text-red-700" aria-hidden="true">*</span></label>
+    <textarea id="message" name="message" rows="5" required maxlength={LIMITS.message} class={inputClass} aria-describedby="message-hint message-error"></textarea>
+    <p id="message-hint" class="mt-1 text-sm text-muted">Up to {LIMITS.message} characters. Please don't include payment details.</p>
+    <p id="message-error" class={errorClass} data-error-for="message"></p>
+  </div>
+
+  <!-- Honeypot: hidden from people and screen readers. Bots that fill every field get a fake "success" and their submission is silently dropped. -->
+  <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+    <label for={HONEYPOT_FIELD}>Leave this field empty</label>
+    <input id={HONEYPOT_FIELD} name={HONEYPOT_FIELD} type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <p class="text-sm text-muted"><span class="text-red-700" aria-hidden="true">*</span> Required field</p>
+
+  <button type="submit" class="btn-accent w-full sm:w-auto disabled:opacity-60">Send request</button>
+</form>
+
+<script>
+  type Reply = { ok: boolean; message: string; errors?: Record<string, string> };
+
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const status = document.getElementById('form-status');
+
+  const showStatus = (message: string, ok: boolean) => {
+    if (!status) return;
+    status.textContent = message;
+    status.className = `rounded-md p-4 ${ok ? 'bg-green-50 text-green-900' : 'bg-red-50 text-red-900'}`;
+  };
+
+  // A no-JS submission that failed lands back here with ?error=1.
+  if (new URLSearchParams(location.search).has('error')) {
+    showStatus('Something was wrong with your submission. Please check each field and try again.', false);
+  }
+
+  if (form) {
+    const button = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+
+    const clearErrors = () => {
+      form.querySelectorAll<HTMLElement>('[data-error-for]').forEach((el) => (el.textContent = ''));
+      form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      clearErrors();
+      button.disabled = true;
+      button.textContent = 'Sending…';
+
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        });
+        const reply = (await res.json()) as Reply;
+
+        if (reply.ok) {
+          window.location.assign('/thank-you');
+          return;
+        }
+
+        showStatus(reply.message, false);
+        let firstInvalid: HTMLElement | null = null;
+        for (const [name, message] of Object.entries(reply.errors ?? {})) {
+          const errorEl = form.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
+          if (errorEl) errorEl.textContent = message;
+          const input = form.querySelector<HTMLElement>(`[name="${name}"]`);
+          input?.setAttribute('aria-invalid', 'true');
+          firstInvalid ??= input;
+        }
+        firstInvalid?.focus();
+      } catch {
+        showStatus('Could not send your message. Please check your connection, or call us instead.', false);
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Send request';
+      }
+    });
+  }
+</script>

@@ -1,0 +1,24 @@
+---
+/** Emergency service band. Hidden automatically if site.emergency.available is false. */
+import { site } from '../data/site';
+import CallButton from './CallButton.astro';
+
+const { emergency } = site;
+---
+
+{
+  emergency.available && (
+    <section class="bg-accent text-white" aria-labelledby="emergency-heading">
+      <div class="container-page flex flex-col items-start gap-4 py-8 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          {/* TODO: CONTENT — emergency headline and details live in site.ts */}
+          <h2 id="emergency-heading" class="text-2xl font-bold">
+            {emergency.headline}
+          </h2>
+          <p class="mt-1 text-white/90">{emergency.details}</p>
+        </div>
+        <CallButton variant="outline-light" label="Call now" class="shrink-0" />
+      </div>
+    </section>
+  )
+}

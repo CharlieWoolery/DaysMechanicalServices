@@ -1,0 +1,19 @@
+---
+/** Shown after a successful contact form submission. Not indexed by search engines. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CallButton from '../components/CallButton.astro';
+---
+
+<BaseLayout title="Thank You" noindex>
+  <section class="container-page py-24 text-center">
+    <h1 class="text-4xl font-bold tracking-tight">Thanks — we got your request!</h1>
+    <!-- TODO: CONTENT — confirm the typical response time before promising one. -->
+    <p class="mx-auto mt-4 max-w-xl text-lg text-muted">
+      [We'll be in touch within X business hours.] If you need help right away, give us a call.
+    </p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <CallButton variant="accent" />
+      <a href="/" class="btn-outline">Back to home</a>
+    </div>
+  </section>
+</BaseLayout>

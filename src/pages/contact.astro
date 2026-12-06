@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CallButton from '../components/CallButton.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Hero from '../components/Hero.astro';
+import { fullAddress, site } from '../data/site';
+---
+
+<BaseLayout title="Contact Us" description={`Request HVAC service or call ${site.name} at ${site.phone}.`}>
+  <Hero
+    eyebrow="Contact"
+    title="Request Service"
+    subtitle="Fill out the form and we'll get back to you, or call us for faster help."
+    showCtas={false}
+  />
+
+  <section class="container-page grid gap-12 py-12 lg:grid-cols-[3fr_2fr] lg:py-16">
+    <div>
+      <h2 class="mb-6 text-2xl font-bold">Send us a message</h2>
+      <ContactForm />
+    </div>
+
+    <aside class="space-y-8">
+      <div class="rounded-lg bg-brand-light p-6">
+        <h2 class="text-xl font-bold">Need help now?</h2>
+        <p class="mt-2">For emergencies, please call instead of using the form.</p>
+        <CallButton variant="accent" class="mt-4 w-full" />
+      </div>
+
+      <div>
+        <h2 class="text-xl font-bold">Contact details</h2>
+        <dl class="mt-3 space-y-3">
+          <div>
+            <dt class="font-semibold">Phone</dt>
+            <dd><a href={`tel:${site.phoneHref}`} class="text-brand hover:underline">{site.phone}</a></dd>
+          </div>
+          <div>
+            <dt class="font-semibold">Email</dt>
+            <dd><a href={`mailto:${site.email}`} class="text-brand hover:underline">{site.email}</a></dd>
+          </div>
+          <div>
+            <dt class="font-semibold">Address</dt>
+            <dd>{fullAddress}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div>
+        <h2 class="text-xl font-bold">Hours</h2>
+        <dl class="mt-3 space-y-1">
+          {
+            site.hours.map((h) => (
+              <div class="flex justify-between gap-4 border-b border-line py-1">
+                <dt>{h.days}</dt>
+                <dd>{h.time}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </aside>
+  </section>
+</BaseLayout>

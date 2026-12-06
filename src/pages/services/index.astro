@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CTABanner from '../../components/CTABanner.astro';
+import EmergencyCallout from '../../components/EmergencyCallout.astro';
+import Hero from '../../components/Hero.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import { site } from '../../data/site';
+---
+
+<BaseLayout
+  title="HVAC Services"
+  description={`AC repair, heating, installation, maintenance and commercial HVAC from ${site.name} in Dallas–Fort Worth.`}
+>
+  <!-- TODO: CONTENT — services page intro. -->
+  <Hero
+    eyebrow="Services"
+    title="Heating & Cooling Services"
+    subtitle="[One or two sentences summarizing the full range of services offered.]"
+  />
+
+  <section class="container-page py-16 lg:py-20">
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {site.services.map((service) => <ServiceCard service={service} />)}
+    </div>
+  </section>
+
+  <EmergencyCallout />
+  <CTABanner />
+</BaseLayout>
